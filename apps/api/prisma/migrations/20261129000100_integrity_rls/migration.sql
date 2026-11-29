@@ -134,7 +134,13 @@ CREATE POLICY tenant_isolation ON restaurants
 -- ─── 7. Privileges ─────────────────────────────────────────────────────────
 GRANT USAGE ON SCHEMA public TO dineflow_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO dineflow_app;
-REVOKE ALL ON TABLE _prisma_migrations FROM dineflow_app;
+DO $$
+BEGIN
+  -- Absent in Prisma's shadow database (drift check), present in real deployments.
+  IF to_regclass('public._prisma_migrations') IS NOT NULL THEN
+    REVOKE ALL ON TABLE _prisma_migrations FROM dineflow_app;
+  END IF;
+END $$;
 REVOKE UPDATE, DELETE ON TABLE audit_logs FROM dineflow_app;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO dineflow_app;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA app TO dineflow_app;
