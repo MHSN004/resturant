@@ -4,7 +4,7 @@ Multi-tenant SaaS for restaurants: guests scan the table QR code to order and pa
 screens, managers and owners run the restaurant, and the platform owner runs many restaurants on one system.
 Built for Pakistan (PKR, JazzCash, Easypaisa, Raast). "DineFlow" is a working name, set in `packages/shared/src/brand.ts`.
 
-- Web: https://dineflow-web.vercel.app (Vercel project `dineflow-web`)
+- Web: https://dineflow-web-xi.vercel.app (Vercel project `dineflow-web`)
 - API: https://api-production-31617528.up.railway.app/api/docs (Railway project `dineflow`)
 - [Requirements](docs/requirements.md)
 - [Architecture](docs/architecture.md)
