@@ -1,0 +1,8 @@
+{
+  "rootDir": "..",
+  "testRegex": "test/.*\\.e2e-spec\\.ts$",
+  "testEnvironment": "node",
+  "testTimeout": 60000,
+  "transform": { "^.+\\.ts$": ["ts-jest", { "tsconfig": "tsconfig.spec.json" }] },
+  "moduleNameMapper": { "^@dineflow/shared$": "<rootDir>/../../packages/shared/src" }
+}

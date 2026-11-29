@@ -1,0 +1,10 @@
+{
+  "name": "DineFlow",
+  "short_name": "DineFlow",
+  "description": "Scan. Order. Enjoy.",
+  "start_url": "/login",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0F766E",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

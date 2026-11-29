@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "cd ../.. && pnpm install --no-frozen-lockfile --filter @dineflow/web...",
+  "buildCommand": "cd ../.. && pnpm --filter @dineflow/shared build && pnpm --filter @dineflow/web build"
+}

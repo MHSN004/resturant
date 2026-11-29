@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/* Brand tokens. --brand / --accent are overridden per restaurant at runtime (white-label). */
+@theme {
+  --color-paper: #f6f7f6;
+  --color-ink: #17201e;
+  --color-muted: #5f6b68;
+  --color-line: #dfe4e2;
+  --color-chili: #c2410c;
+  --color-leaf: #15803d;
+  --color-chit: #fffdf5;
+}
+
+/* `inline` so utilities reference the runtime variables directly (per-restaurant colours on any wrapper). */
+@theme inline {
+  --color-brand: var(--brand, #0f766e);
+  --color-accent: var(--accent, #f59e0b);
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "tnum" 1;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--brand, #0f766e) 55%, white);
+  outline-offset: 2px;
+}
+
+/* Kitchen ticket: paper chit with a torn bottom edge. */
+.chit {
+  background: var(--color-chit);
+  box-shadow: 0 1px 0 #e9e3cf, 0 8px 18px -12px rgba(23, 32, 30, 0.45);
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+          mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  padding-bottom: 18px;
+}
+
+@keyframes arrive {
+  from { transform: translateY(-10px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.arrive { animation: arrive 320ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .arrive { animation: none; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}

@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22
+  # No lockfile committed yet (package installs are not possible where the code was written);
+  # commit pnpm-lock.yaml and switch to --frozen-lockfile once it exists.
+  PNPM_INSTALL: pnpm install --no-frozen-lockfile
+
+jobs:
+  shared:
+    name: Shared domain — unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false # no pnpm-lock.yaml committed yet
+      - run: ${{ env.PNPM_INSTALL }} --filter "@dineflow/shared"
+      - run: pnpm --filter @dineflow/shared build
+      - run: pnpm --filter @dineflow/shared test
+
+  api:
+    name: API — typecheck, unit, migrations, e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dineflow
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d dineflow" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      NODE_ENV: test
+      PGHOST: localhost
+      PGPORT: 5432
+      PGPASSWORD: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_DB: dineflow
+      DINEFLOW_MIGRATOR_PASSWORD: migrator-ci
+      DINEFLOW_APP_PASSWORD: app-ci
+      DATABASE_URL: postgresql://dineflow_app:app-ci@localhost:5432/dineflow?schema=public&connection_limit=10
+      MIGRATION_DATABASE_URL: postgresql://dineflow_migrator:migrator-ci@localhost:5432/dineflow?schema=public
+      SHADOW_DATABASE_URL: postgresql://dineflow_migrator:migrator-ci@localhost:5432/dineflow_shadow?schema=public
+      JWT_ACCESS_SECRET: ci-access-secret-ci-access-secret-0000000
+      JWT_REFRESH_SECRET: ci-refresh-secret-ci-refresh-secret-11111
+      SESSION_TOKEN_SECRET: ci-session-secret-ci-session-secret-22222
+      ARGON2_MEMORY_KIB: 4096
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false # no pnpm-lock.yaml committed yet
+      - run: ${{ env.PNPM_INSTALL }} --filter "@dineflow/api..."
+      - run: pnpm --filter @dineflow/shared build
+      - name: Prisma validate + generate
+        working-directory: apps/api
+        run: pnpm exec prisma validate && pnpm exec prisma generate
+      - run: pnpm --filter @dineflow/api typecheck
+      - name: Unit tests
+        working-directory: apps/api
+        run: pnpm exec jest --ci
+      - name: Bootstrap database roles (same script docker compose uses)
+        run: |
+          bash docker/postgres/init/01-roles.sh
+          psql -U postgres -d dineflow -c "CREATE DATABASE dineflow_shadow OWNER dineflow_migrator"
+      - name: Apply migrations
+        working-directory: apps/api
+        run: pnpm exec prisma migrate deploy
+      - name: Schema drift check (migrations must match schema.prisma)
+        working-directory: apps/api
+        run: |
+          pnpm exec prisma migrate diff \
+            --from-migrations prisma/migrations \
+            --to-schema-datamodel prisma/schema.prisma \
+            --shadow-database-url "$SHADOW_DATABASE_URL" \
+            --exit-code
+      - name: Security check — runtime role cannot bypass RLS
+        run: |
+          psql -U postgres -d dineflow -tAc "SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname='dineflow_app'" | grep -qx f
+      - name: Demo seed runs
+        working-directory: apps/api
+        run: node scripts/seed-demo.cjs && node scripts/seed-demo.cjs
+      - run: pnpm --filter @dineflow/api build
+      - name: E2E tests (real Postgres)
+        working-directory: apps/api
+        run: pnpm exec jest --config test/jest-e2e.json --runInBand --ci --forceExit
+
+  web:
+    name: Web — typecheck + build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false # no pnpm-lock.yaml committed yet
+      - run: ${{ env.PNPM_INSTALL }} --filter "@dineflow/web..."
+      - run: pnpm --filter @dineflow/shared build
+      - run: pnpm --filter @dineflow/web typecheck
+      - run: pnpm --filter @dineflow/web build
+
+  docker:
+    name: API Docker image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -f apps/api/Dockerfile -t dineflow-api:ci .
