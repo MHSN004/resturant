@@ -26,6 +26,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false # no pnpm-lock.yaml committed yet
       - run: ${{ env.PNPM_INSTALL }} --filter "@dineflow/shared"
       - run: pnpm --filter @dineflow/shared build
       - run: pnpm --filter @dineflow/shared test
@@ -66,6 +67,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false # no pnpm-lock.yaml committed yet
       - run: ${{ env.PNPM_INSTALL }} --filter "@dineflow/api..."
       - run: pnpm --filter @dineflow/shared build
       - name: Prisma validate + generate
@@ -113,6 +115,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false # no pnpm-lock.yaml committed yet
       - run: ${{ env.PNPM_INSTALL }} --filter "@dineflow/web..."
       - run: pnpm --filter @dineflow/shared build
       - run: pnpm --filter @dineflow/web typecheck
