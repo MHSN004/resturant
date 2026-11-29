@@ -62,7 +62,9 @@ async function main() {
       const r = await tx.restaurant.create({
         data: {
           name: 'Demo Bistro', slug: 'demo-bistro', city: 'Lahore', phone: '03001234567', taxBp: 1600, serviceChargeBp: 500,
-          primaryColor: '#0F766E', accentColor: '#F59E0B', planId: plan ? plan.id : null,
+          primaryColor: '#0F766E', accentColor: '#F59E0B',
+          paymentInstructions: 'JazzCash / Easypaisa: 0300-1234567 (Demo Bistro). Bank: Meezan 0101-0101010101.',
+          planId: plan ? plan.id : null,
           subscriptionEndsAt: new Date(Date.now() + 365 * 86400000),
         },
       });

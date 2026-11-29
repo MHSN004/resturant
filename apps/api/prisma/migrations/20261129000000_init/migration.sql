@@ -63,6 +63,7 @@ CREATE TABLE "restaurants" (
     "address" TEXT,
     "city" TEXT,
     "logo_url" TEXT,
+    "payment_instructions" TEXT,
     "primary_color" TEXT NOT NULL DEFAULT '#0F766E',
     "accent_color" TEXT NOT NULL DEFAULT '#F59E0B',
     "tax_bp" INTEGER NOT NULL DEFAULT 0,

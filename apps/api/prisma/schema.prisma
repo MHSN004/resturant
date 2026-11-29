@@ -119,6 +119,7 @@ model Restaurant {
   address             String?
   city                String?
   logoUrl             String?           @map("logo_url")
+  paymentInstructions String?           @map("payment_instructions")
   primaryColor        String            @default("#0F766E") @map("primary_color")
   accentColor         String            @default("#F59E0B") @map("accent_color")
   taxBp               Int               @default(0) @map("tax_bp")

@@ -31,6 +31,8 @@ export class UpdateRestaurantDto {
   @ApiPropertyOptional() @IsOptional() @IsBoolean() loyaltyEnabled?: boolean;
   @ApiPropertyOptional() @IsOptional() @IsInt() @Min(0) @Max(100) pointsPer100?: number;
   @ApiPropertyOptional({ description: 'paisa' }) @IsOptional() @IsInt() @Min(0) @Max(100_000) pointValuePaisa?: number;
+  @ApiPropertyOptional({ description: 'Shown to customers paying digitally, e.g. account titles and numbers' })
+  @IsOptional() @Transform(emptyToNull) @IsString() @MaxLength(500) paymentInstructions?: string | null;
 }
 
 // ── Menu ──

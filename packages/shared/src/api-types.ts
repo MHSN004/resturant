@@ -46,6 +46,7 @@ export interface RestaurantSettings extends Branding {
   loyaltyEnabled: boolean;
   pointsPer100: number;
   pointValuePaisa: number;
+  paymentInstructions: string | null;
   isActive: boolean;
   planName: string | null;
   subscriptionEndsAt: string | null;
@@ -87,6 +88,7 @@ export interface PublicMenu {
     loyaltyEnabled: boolean;
     taxBp: number;
     serviceChargeBp: number;
+    paymentInstructions: string | null;
   };
   table: { id: string; label: string; area: string | null };
   featured: MenuItemView[];

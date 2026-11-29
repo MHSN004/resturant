@@ -15,7 +15,7 @@ import { sessionInclude, toBillView, toOrderView, toRequestView } from './views'
 export const restaurantSettingsSelect = {
   id: true, name: true, slug: true, logoUrl: true, primaryColor: true, accentColor: true, taxBp: true,
   serviceChargeBp: true, requireWaiterToOpen: true, loyaltyEnabled: true, pointsPer100: true, pointValuePaisa: true,
-  isActive: true, subscriptionEndsAt: true, paymentTiming: true,
+  isActive: true, subscriptionEndsAt: true, paymentTiming: true, paymentInstructions: true,
 } satisfies Prisma.RestaurantSelect;
 export type RestaurantSettingsRow = Prisma.RestaurantGetPayload<{ select: typeof restaurantSettingsSelect }>;
 
@@ -77,7 +77,7 @@ export class SessionService {
         name: restaurant.name, slug: restaurant.slug, logoUrl: restaurant.logoUrl, primaryColor: restaurant.primaryColor,
         accentColor: restaurant.accentColor, acceptingOrders: acceptingOrders(restaurant),
         requireWaiterToOpen: restaurant.requireWaiterToOpen, loyaltyEnabled: restaurant.loyaltyEnabled,
-        taxBp: restaurant.taxBp, serviceChargeBp: restaurant.serviceChargeBp,
+        taxBp: restaurant.taxBp, serviceChargeBp: restaurant.serviceChargeBp, paymentInstructions: restaurant.paymentInstructions,
       },
       table,
       featured: cats.flatMap((c) => c.items).filter((i) => i.isFeatured),

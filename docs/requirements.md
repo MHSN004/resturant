@@ -120,5 +120,5 @@ platform for many restaurants.
 ## 6. Version 1 scope
 
 In: everything above, dine-in, one location per restaurant, English UI.
-Out (roadmap): payment gateway auto-confirmation, PAY_FIRST enforcement, multi-branch, takeaway/delivery, inventory,
+Out (roadmap): spending loyalty points on a bill, payment gateway auto-confirmation, PAY_FIRST enforcement, multi-branch, takeaway/delivery, inventory,
 Urdu UI, WhatsApp follow-up messages, web push, FBR POS integration, printed kitchen tickets.

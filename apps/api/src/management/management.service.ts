@@ -20,7 +20,7 @@ import type {
 const settingsSelect = {
   id: true, name: true, slug: true, logoUrl: true, primaryColor: true, accentColor: true, phone: true, email: true,
   address: true, city: true, taxBp: true, serviceChargeBp: true, paymentTiming: true, requireWaiterToOpen: true,
-  loyaltyEnabled: true, pointsPer100: true, pointValuePaisa: true, isActive: true, subscriptionEndsAt: true,
+  loyaltyEnabled: true, pointsPer100: true, pointValuePaisa: true, paymentInstructions: true, isActive: true, subscriptionEndsAt: true,
   plan: { select: { name: true, maxTables: true, maxStaff: true } },
 } satisfies Prisma.RestaurantSelect;
 type SettingsRow = Prisma.RestaurantGetPayload<{ select: typeof settingsSelect }>;
@@ -29,7 +29,7 @@ const toSettings = (r: SettingsRow): RestaurantSettings => ({
   id: r.id, name: r.name, slug: r.slug, logoUrl: r.logoUrl, primaryColor: r.primaryColor, accentColor: r.accentColor,
   phone: r.phone, email: r.email, address: r.address, city: r.city, taxBp: r.taxBp, serviceChargeBp: r.serviceChargeBp,
   paymentTiming: r.paymentTiming, requireWaiterToOpen: r.requireWaiterToOpen, loyaltyEnabled: r.loyaltyEnabled,
-  pointsPer100: r.pointsPer100, pointValuePaisa: r.pointValuePaisa, isActive: r.isActive, planName: r.plan?.name ?? null,
+  pointsPer100: r.pointsPer100, pointValuePaisa: r.pointValuePaisa, paymentInstructions: r.paymentInstructions, isActive: r.isActive, planName: r.plan?.name ?? null,
   subscriptionEndsAt: r.subscriptionEndsAt ? r.subscriptionEndsAt.toISOString() : null,
 });
 
